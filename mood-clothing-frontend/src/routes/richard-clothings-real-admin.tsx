@@ -84,6 +84,8 @@ function seedProducts(): AdminProduct[] {
 }
 
 function seedOrders(products: AdminProduct[]): Order[] {
+  if (!products || products.length === 0) return []; // ADD THIS LINE
+
   const p = products[0];
   const items = [{ product: p.id, name: p.name, image: p.images[0], color: p.colors[0], size: "M", qty: 1, price: p.price }];
   return [{
@@ -793,7 +795,8 @@ function ProductForm({ initial, onClose, onSave }: { initial: AdminProduct; onCl
                 }}
                 className="w-full border-2 border-foreground/30 rounded px-4 py-2.5 bg-background text-lg outline-none focus:border-foreground mt-2 h-[52px]"
               >
-                {CATEGORIES.filter(c => c.slug !== "unisex").map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
+                {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.label}</option>)}
+                    <option value="unisex"></option>
               </select>
             </Field>
             <Field label="Subcategory">

@@ -35,7 +35,9 @@ function ShopGender() {
   // Combine and filter dynamically by gender category case-insensitively
   const products = useMemo(() => {
     const allInventory = [...(liveRegistry || []), ...STATIC_PRODUCTS];
-    return allInventory.filter((p) => p.category?.toLowerCase() === cat?.toLowerCase());
+    return allInventory.filter((p) => 
+    p.category?.toLowerCase() === cat?.toLowerCase() || p.category?.toLowerCase() === "unisex"
+);
   }, [cat, liveRegistry]);
 
   // FIXED: Check if the user is looking at a child subcategory view (like /shop/men/jeans)

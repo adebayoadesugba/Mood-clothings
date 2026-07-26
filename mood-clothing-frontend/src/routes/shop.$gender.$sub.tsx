@@ -39,7 +39,7 @@ function ShopSub() {
       const productSub = p.sub?.toLowerCase() || "";
       const filterSub = sub?.toLowerCase() || "";
 
-      return productCat === filterCat && (
+      return (productCat === filterCat || productCat === "unisex") && (
         productSub === filterSub || 
         productSub.startsWith(filterSub) || 
         filterSub.startsWith(productSub)

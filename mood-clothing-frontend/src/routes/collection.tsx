@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ProductCard } from "@/components/ProductCard";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
@@ -54,10 +54,14 @@ type Cat = Category | "all";
 type Sub = SubCategory | "all";
 type Tag = "all" | "new" | "best" | "recommended";
 
+const ITEMS_PER_PAGE = 36;
+
 function CollectionPage() {
   const [cat, setCat] = useState<Cat>("all");
   const [sub, setSub] = useState<Sub>("all");
   const [tag, setTag] = useState<Tag>("all");
+  const [page, setPage] = useState(1);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   // OPTIMIZED CLOUDINARY URLS: same f_auto/q_auto/w_1600 treatment as New Arrivals —
   // smaller, auto-formatted files instead of raw full-resolution uploads.
@@ -74,6 +78,12 @@ function CollectionPage() {
     }, 5000);
     return () => clearInterval(slideTimer);
   }, [heroImages.length]);
+
+  // Reset back to page 1 whenever a filter changes, so a stale page number from a
+  // previous, larger filtered list can't leave the user staring at an empty page.
+  useEffect(() => {
+    setPage(1);
+  }, [cat, sub, tag]);
 
   const { PRODUCTS: liveRegistry, isLoading } = useStore();
 
@@ -105,6 +115,19 @@ function CollectionPage() {
 
     return list;
   }, [cat, sub, tag, liveRegistry]);
+
+  // PAGINATION: once a category/tag has more than ITEMS_PER_PAGE items, split it into
+  // numbered pages instead of rendering everything into one long, ever-growing grid.
+  const totalPages = Math.max(1, Math.ceil(items.length / ITEMS_PER_PAGE));
+  const paginatedItems = useMemo(() => {
+    const start = (page - 1) * ITEMS_PER_PAGE;
+    return items.slice(start, start + ITEMS_PER_PAGE);
+  }, [items, page]);
+
+  const goToPage = (nextPage: number) => {
+    setPage(nextPage);
+    gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // FIXED: no more full-page spinner blocking the hero + filters behind the product
   // fetch — the page renders immediately, and only the grid shows skeletons while loading.
@@ -173,14 +196,54 @@ function CollectionPage() {
           </FilterRow>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6 lg:grid-cols-6">
+        <div ref={gridRef} className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6 lg:grid-cols-6">
           {isLoading
             ? Array.from({ length: 12 }).map((_, i) => <SkeletonProductCard key={`skeleton-${i}`} />)
-            : items.map((p) => <ProductCard key={p.id} product={p} />)}
+            : paginatedItems.map((p) => <ProductCard key={p.id} product={p} />)}
           {!isLoading && items.length === 0 && (
             <p className="col-span-full text-xs md:text-sm text-muted-foreground">No items match those filters yet.</p>
           )}
         </div>
+
+        {/* PAGINATION: only shows once there's more than one page for the current filters */}
+        {!isLoading && totalPages > 1 && (
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => goToPage(Math.max(1, page - 1))}
+              disabled={page === 1}
+              className="grid h-9 w-9 place-items-center border border-hairline text-xs uppercase tracking-widest transition-colors hover:border-foreground disabled:opacity-30 disabled:pointer-events-none"
+              aria-label="Previous page"
+            >
+              ‹
+            </button>
+            {Array.from({ length: totalPages }).map((_, i) => {
+              const pageNum = i + 1;
+              return (
+                <button
+                  key={pageNum}
+                  type="button"
+                  onClick={() => goToPage(pageNum)}
+                  aria-current={page === pageNum ? "page" : undefined}
+                  className={`grid h-9 w-9 place-items-center border text-xs font-medium tabular-nums transition-colors ${
+                    page === pageNum ? "border-foreground bg-foreground text-background" : "border-hairline hover:border-foreground"
+                  }`}
+                >
+                  {pageNum}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => goToPage(Math.min(totalPages, page + 1))}
+              disabled={page === totalPages}
+              className="grid h-9 w-9 place-items-center border border-hairline text-xs uppercase tracking-widest transition-colors hover:border-foreground disabled:opacity-30 disabled:pointer-events-none"
+              aria-label="Next page"
+            >
+              ›
+            </button>
+          </div>
+        )}
 
         <div className="mt-12 flex flex-wrap justify-center gap-3">
           <Link to="/new-arrivals" className="border border-foreground bg-foreground px-6 py-3 text-[11px] uppercase tracking-widest text-background font-medium hover:opacity-90 transition-opacity">
