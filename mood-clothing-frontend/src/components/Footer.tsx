@@ -46,10 +46,16 @@ export function Footer() {
         </div>
       </div>
       
-      {/* FIXED FOOTER SUBTEXT: Dynamic year automated tracking section container */}
-      <div className="border-t border-hairline/40 py-6 text-center text-xs uppercase tracking-widest text-muted-foreground/80 bg-background/20">
-        Copyright © {new Date().getFullYear()} Mood Clothings All Rights Reserved. Powered By Bizzle
-      </div>
+      
+      <div className="border-t border-hairline/40 bg-background/20 py-6 text-center text-xs uppercase tracking-widest text-muted-foreground/80">
+  Copyright © {new Date().getFullYear()} Mood Clothings All Rights Reserved. Built By{" "}
+  <a
+    href="https://adebayoadesugba.github.io/portfolio/"
+    className="cursor-pointer font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+  >
+    Adebayo
+  </a>
+</div>
     </footer>
   );
 }
