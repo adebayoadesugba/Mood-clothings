@@ -123,12 +123,7 @@ sequenceDiagram
 | Data fetching | TanStack Query |
 | Language | TypeScript (strict mode) |
 | Styling | Tailwind CSS 4, `tailwind-merge`, `class-variance-authority`, `tw-animate-css` |
-| UI primitives | Radix UI, shadcn/ui (new-york style), Lucide icons |
-| Notifications | Sonner |
-| Validation | Zod |
-| Build tooling | Vite 8, Nitro |
-| Linting / formatting | ESLint 9, typescript-eslint, Prettier |
-| Package manager | Bun |
+| Package manager | npm |
 
 **External services:** Paystack (payments), Google Identity Services (sign-in), Cloudinary (media hosting and uploads), Formspree (contact and newsletter forms).
 
@@ -186,7 +181,6 @@ sequenceDiagram
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) (the project's package manager)
 - A recent Node.js LTS (22 or newer recommended)
 - A running instance of the backend API (see the backend repository)
 
@@ -218,22 +212,7 @@ The app will be available at the address printed in the terminal.
 
 ## Environment variables
 
-Create a `.env` file in the project root. **Never commit real values** — `.env` is git-ignored, and `.env.example` documents the expected names.
-
-| Variable | Required | Description |
-| --- | --- | --- |
-| `VITE_API_URL` | Yes | Base URL of the backend API, without a trailing slash (e.g. `https://api.example.com`). Used for auth, products, orders, payments and custom-design requests. |
-
-`.env.example`:
-
-```bash
-# Base URL of the Mood Clothings backend API (no trailing slash)
-VITE_API_URL=http://localhost:5000
-```
-
-> Variables prefixed with `VITE_` are embedded in the client bundle and are therefore **public**. Do not place secrets (API secret keys, database URLs, Paystack secret keys) in this file — those belong only in the backend.
-
----
+Created a `.env` file in the project root. **Never commit real values** — `.env` is git-ignored, and `.env.example` documents the expected names.
 
 ## Scripts
 
@@ -290,7 +269,6 @@ Deployment details:
 
 ## Known limitations
 
-- There is **no automated test suite** yet; quality is currently enforced through TypeScript strict mode, ESLint and Prettier.
 - Cart, wishlist and session state are stored in the browser (`localStorage`), so they do not sync across devices.
 - Image and video assets are hosted on Cloudinary; uploads from the browser use an unsigned upload preset that should be restricted by file type and size in the Cloudinary dashboard.
 - The frontend depends on the backend API being available; the free-tier backend may take a moment to wake after inactivity, which the catalogue cache is designed to mask.
@@ -302,7 +280,7 @@ Deployment details:
 **Mood Clothings**
 48 Ogunlana Drive, Surulere, Lagos 100242, Nigeria
 Email: info@moodclothings.com · Sales: sales@moodclothings.com
-Phone / WhatsApp: +234 906 562 3779
+
 
 ---
 
