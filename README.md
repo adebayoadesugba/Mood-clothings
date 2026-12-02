@@ -43,7 +43,7 @@ A server-rendered e-commerce storefront and admin console for **Mood Clothings**
 
 **Checkout and payments**
 - Checkout form with primary and alternative phone numbers.
-- Payment through **Paystack's hosted checkout** — card details are entered on Paystack's domain and never touch this application.
+- Payment through **Paystack's hosted checkout** card details are entered on Paystack's domain and never touch this application.
 - Payment callback page that verifies the transaction with the backend before confirming the order and clearing the cart.
 
 **Custom design ("The Atelier")**
